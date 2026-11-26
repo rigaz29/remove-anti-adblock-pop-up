@@ -1,6 +1,6 @@
 # 🛡️ Remove Anti-Adblock & Auto Continue Links
 
-[![Version](https://img.shields.io/badge/Version-4.1.1-blue?style=for-the-badge)](https://github.com/rigaz29/remove-anti-adblock-pop-up)
+[![Version](https://img.shields.io/badge/Version-4.1.2-blue?style=for-the-badge)](https://github.com/rigaz29/remove-anti-adblock-pop-up)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-Install%20Script-red?style=for-the-badge&logo=greasyfork)](https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.user.js)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-Supported-green?style=for-the-badge&logo=tampermonkey)](https://www.tampermonkey.net/)
 [![Violentmonkey](https://img.shields.io/badge/Violentmonkey-Supported-orange?style=for-the-badge)](https://violentmonkey.github.io/)
@@ -42,6 +42,7 @@ An aggressive, lightweight, and unified userscript designed to eliminate persist
 | :--- | :--- | :---: | :---: | :--- |
 | **Pahe Core & Mirrors** | `pahe.ink`, `pahe.plus`, `old.pahe.plus`, `tpi.li`, `oii.la`, `linegee.net`, `spacetica.com`, etc. | ✅ Active | ✅ Active | Full automation. Disable adblocker on `pahe.plus` and click through blocked redirects. |
 | **Intercelestial** | `intercelestial.com` | ✅ Active | ⚠️ **Semi-auto** | Steps before the last button are clicked for you; click the outlined last button yourself. Keep uBlock Origin on with the filter below. |
+| **Shrinkearn links** | `srnky.com`, `clksz.com`, mid pages such as `loanbixby.com` | ✅ Active | ⚠️ **Semi-auto** | Solve the captcha, then click the outlined Continue and, at the end, Get Link yourself: these sites only accept real clicks. The mid pages continue on their own after 7 s; leaving them sooner sends you back to the start. |
 | **Shortlink Services** | `ouo.io`, `ouo.press`, `vexfile.com`, `cloudhostt.com`, `financeehelp.com`, etc. | ✅ Active | ✅ Active | Navigates steps automatically. |
 | **File Host Gateways** | `uploadrar.com`, `filespayouts.com`, `modsfire.com`, `www.file-upload.org`, `safefileku.com`, `send.now`, `upfilesgo.com`, etc. | ✅ Active | ✅ Active | Selects free tier and triggers final download buttons. |
 | **Captcha Services** | `*.hcaptcha.com/*`, `challenges.cloudflare.com` | ❌ **Excluded** | ❌ **Excluded** | **Whitelisted:** Preserves verification checkboxes and challenge frames. |
@@ -56,7 +57,7 @@ Make sure you have an active userscript extension installed:
 - 🐒 **[Violentmonkey](https://violentmonkey.github.io/)**
 
 ### Step 2: Install the Script
-This fork (4.1.1, semi-auto on `intercelestial.com`) installs and updates from this repository. In your manager, install from this URL:  
+This fork (4.1.2, semi-auto on `intercelestial.com`, `srnky.com` and `clksz.com`) installs and updates from this repository. In your manager, install from this URL:  
 `https://raw.githubusercontent.com/rigaz29/remove-anti-adblock-pop-up/main/remove-anti-adblock-pop-up.js`
 
 The original script is on **[Greasy Fork](https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.user.js)**.

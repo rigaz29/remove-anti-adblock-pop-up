@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Remove Anti-Adblock Popup - Advanced
 // @namespace    http://tampermonkey.net/
-// @version      4.1.1
-// @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks. Semi-auto on intercelestial.com.
+// @version      4.1.2
+// @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks. Semi-auto on intercelestial.com, srnky.com and clksz.com.
 // @author       rehan dilawar, hdyzen
 // @license      GPL-3.0
 // @icon         https://www.google.com/s2/favicons?domain=pahe.ink
@@ -24,6 +24,7 @@
 // @match        https://hosttbuzz.com/*
 // @match        https://policiesreview.com/*
 // @match        https://healthylifez.com/*
+// @match        https://loanbixby.com/*
 // @match        https://insurancemyst.com/*
 // @match        https://financeguidz.com/*
 // @match        *://*.financeguidz.com/*
@@ -98,6 +99,12 @@
 
   const w = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
   const trackedRoots = new Set();
+
+  // Shortlink mid pages (the ones with #newtimer) send you back to the start
+  // when you leave them too soon, so MODULE 5 clicks and submits nothing there
+  // before this much time on the page.
+  const SCRIPT_T0 = Date.now();
+  const MID_PAGE_MIN_MS = 7000;
 
   const adblockSignatures = [
     'antiadblockcore.com',
@@ -258,6 +265,8 @@
   document.addEventListener('DOMContentLoaded', function() {
 
       setInterval(() => {
+          if (document.getElementById('newtimer') && Date.now() - SCRIPT_T0 < MID_PAGE_MIN_MS) return;
+
           // 1. Auto-Click common shortlink / filehost buttons
           const clickTargets = [
               '#invisibleCaptchaShortlink:not([disabled]):not(.disabled)',
@@ -333,12 +342,12 @@
   // real one, e.isTrusted) and ll_dt (time since the last real pointer press),
   // so it is left to the user: the page scrolls to it and outlines it.
   // Nothing the page sends is changed.
-  function markLastStep(btn) {
+  function markLastStep(btn, text) {
     try {
       btn.style.setProperty('outline', '4px solid #f5c518', 'important');
       btn.style.setProperty('outline-offset', '4px', 'important');
       const note = document.createElement('div');
-      note.textContent = 'Click this button yourself: the site checks that the last click is a real one.';
+      note.textContent = text || 'Click this button yourself: the site checks that the last click is a real one.';
       note.style.cssText = 'margin:10px auto;font:600 15px/1.4 sans-serif;color:#f5c518;text-align:center;';
       btn.insertAdjacentElement('beforebegin', note);
       btn.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -364,5 +373,32 @@
       });
     }, 400);
   });
+
+  // =====================================================================
+  // MODULE 7: SEMI-AUTO ON SRNKY.COM / CLKSZ.COM
+  // =====================================================================
+  // Continue on the captcha page and Get Link on the last page only react to
+  // a real click (the pages drop synthetic ones), so once each is enabled the
+  // page scrolls to it and outlines it. The mid pages in between are left to
+  // MODULE 5, which waits MID_PAGE_MIN_MS on each of them.
+  const realClickHosts = ['srnky.com', 'clksz.com'];
+  if (realClickHosts.some(h => location.hostname === h || location.hostname.endsWith('.' + h))) {
+    document.addEventListener('DOMContentLoaded', function () {
+      const marked = new WeakSet();
+      setInterval(() => {
+        const cont = document.querySelector('button.btn-captcha');
+        if (cont && !cont.disabled && !marked.has(cont)) {
+          marked.add(cont);
+          markLastStep(cont, 'Click Continue yourself: this site only accepts a real click.');
+        }
+        const hidden = document.querySelector('a.get-link');
+        const getLink = hidden && hidden.parentNode && hidden.parentNode.querySelector('button.btn');
+        if (getLink && !getLink.classList.contains('disabled') && !marked.has(getLink)) {
+          marked.add(getLink);
+          markLastStep(getLink, 'Click Get Link yourself: this site only accepts a real click.');
+        }
+      }, 500);
+    });
+  }
 
 })();
