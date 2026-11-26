@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Remove Anti-Adblock Popup - Advanced
 // @namespace    http://tampermonkey.net/
-// @version      4.1.3
+// @version      4.1.4
 // @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks. Semi-auto on intercelestial.com, srnky.com and clksz.com, guide on exe.io.
 // @author       rehan dilawar, hdyzen
 // @license      GPL-3.0
@@ -427,6 +427,38 @@
           markLastStep(btn, 'Click this button yourself: exe.io reports whether each click is a real one.');
         }
       }, 500);
+    });
+  }
+
+  // =====================================================================
+  // MODULE 9: SHORTER COUNTDOWNS (experimental)
+  // =====================================================================
+  // Seconds to count down instead of the site's own; 0 keeps the site's.
+  // srnky.com / clksz.com: AdLinkFly reads app_vars.counter_value (15) when
+  // the page has loaded, so it is lowered at DOMContentLoaded. exe.io's last
+  // page reads data-countdown (6) on .link-container when its module script
+  // runs, after parsing; it is lowered as parsing ends (readyState
+  // "interactive"), before module scripts run.
+  const FAST_COUNTDOWN = { adlinkfly: 1, exe: 1 };
+
+  if (FAST_COUNTDOWN.adlinkfly > 0 && onHost(realClickHosts)) {
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        const av = w.app_vars;
+        if (av && Number(av.counter_value) > FAST_COUNTDOWN.adlinkfly) av.counter_value = FAST_COUNTDOWN.adlinkfly;
+      } catch (e) {}
+    });
+  }
+
+  if (FAST_COUNTDOWN.exe > 0 && onHost(noAutoClickHosts)) {
+    document.addEventListener('readystatechange', function () {
+      if (document.readyState !== 'interactive') return;
+      try {
+        const box = document.querySelector('.link-container[data-countdown]');
+        if (box && Number(box.getAttribute('data-countdown')) > FAST_COUNTDOWN.exe) {
+          box.setAttribute('data-countdown', String(FAST_COUNTDOWN.exe));
+        }
+      } catch (e) {}
     });
   }
 
