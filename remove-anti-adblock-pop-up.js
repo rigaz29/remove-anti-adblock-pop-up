@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Remove Anti-Adblock Popup - Advanced
 // @namespace    http://tampermonkey.net/
-// @version      4.1.2
-// @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks. Semi-auto on intercelestial.com, srnky.com and clksz.com.
+// @version      4.1.3
+// @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks. Semi-auto on intercelestial.com, srnky.com and clksz.com, guide on exe.io.
 // @author       rehan dilawar, hdyzen
 // @license      GPL-3.0
 // @icon         https://www.google.com/s2/favicons?domain=pahe.ink
@@ -80,6 +80,8 @@
 // @match        https://shrinkearn.com/*
 // @match        https://clk.sh/*
 // @match        https://shrinkbixby.com/*
+// @match        https://exeygo.com/*
+// @match        https://exe.io/*
 //
 // @exclude      *://*.hcaptcha.com/*
 // @exclude      https://*.hcaptcha.com/*
@@ -105,6 +107,11 @@
   // before this much time on the page.
   const SCRIPT_T0 = Date.now();
   const MID_PAGE_MIN_MS = 7000;
+
+  // exe.io reports every click on its step buttons (whether it was a real
+  // one and where the pointer was), so MODULE 5 clicks nothing there.
+  const onHost = hosts => hosts.some(h => location.hostname === h || location.hostname.endsWith('.' + h));
+  const noAutoClickHosts = ['exeygo.com', 'exe.io'];
 
   const adblockSignatures = [
     'antiadblockcore.com',
@@ -264,6 +271,8 @@
   // =====================================================================
   document.addEventListener('DOMContentLoaded', function() {
 
+      if (onHost(noAutoClickHosts)) return;
+
       setInterval(() => {
           if (document.getElementById('newtimer') && Date.now() - SCRIPT_T0 < MID_PAGE_MIN_MS) return;
 
@@ -382,7 +391,7 @@
   // page scrolls to it and outlines it. The mid pages in between are left to
   // MODULE 5, which waits MID_PAGE_MIN_MS on each of them.
   const realClickHosts = ['srnky.com', 'clksz.com'];
-  if (realClickHosts.some(h => location.hostname === h || location.hostname.endsWith('.' + h))) {
+  if (onHost(realClickHosts)) {
     document.addEventListener('DOMContentLoaded', function () {
       const marked = new WeakSet();
       setInterval(() => {
@@ -396,6 +405,26 @@
         if (getLink && !getLink.classList.contains('disabled') && !marked.has(getLink)) {
           marked.add(getLink);
           markLastStep(getLink, 'Click Get Link yourself: this site only accepts a real click.');
+        }
+      }, 500);
+    });
+  }
+
+  // =====================================================================
+  // MODULE 8: GUIDE ON EXE.IO (exeygo.com)
+  // =====================================================================
+  // Each step (first page, captcha page, countdown "show" page) has one
+  // #submit-button, enabled once the page's own gates pass. Its clicks are
+  // reported with isTrusted and the pointer offset, so nothing is clicked
+  // here: once enabled, the page scrolls to it and outlines it.
+  if (onHost(noAutoClickHosts)) {
+    document.addEventListener('DOMContentLoaded', function () {
+      const marked = new WeakSet();
+      setInterval(() => {
+        const btn = document.querySelector('#submit-button');
+        if (btn && !btn.disabled && !marked.has(btn)) {
+          marked.add(btn);
+          markLastStep(btn, 'Click this button yourself: exe.io reports whether each click is a real one.');
         }
       }, 500);
     });
