@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Remove Anti-Adblock Popup - Advanced
 // @namespace    http://tampermonkey.net/
-// @version      4.1
-// @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks.
+// @version      4.1.1
+// @description  Bypasses AntiAdBlock Core Shadow DOM by ghosting dimensions to fool heartbeat probes, plus auto-continues shortlinks. Semi-auto on intercelestial.com.
 // @author       rehan dilawar, hdyzen
 // @license      GPL-3.0
 // @icon         https://www.google.com/s2/favicons?domain=pahe.ink
@@ -84,15 +84,13 @@
 // @exclude      https://*.hcaptcha.com/*
 // @exclude      *://challenges.cloudflare.com/*
 // @exclude      https://challenges.cloudflare.com/*
-// @exclude      *://*.intercelestial.com/*
-// @exclude      https://intercelestial.com/*
 //
 // @grant        unsafeWindow
 // @grant        GM_xmlhttpRequest
 // @connect      shortlinks.fdyzen.workers.dev
 // @run-at       document-start
-// @downloadURL  https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.user.js
-// @updateURL    https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.meta.js
+// @downloadURL  https://raw.githubusercontent.com/rigaz29/remove-anti-adblock-pop-up/main/remove-anti-adblock-pop-up.js
+// @updateURL    https://raw.githubusercontent.com/rigaz29/remove-anti-adblock-pop-up/main/remove-anti-adblock-pop-up.js
 // ==/UserScript==
 
 (function () {
@@ -323,6 +321,48 @@
 
       }, 1000);
 
+  });
+
+  // =====================================================================
+  // MODULE 6: SEMI-AUTO FOR THE "LL" VERIFY STEPS (intercelestial.com)
+  // =====================================================================
+  // The page adds up to three buttons: "Click To Verify", then "Continue"
+  // after a random paragraph, then the button of form#xxc. The first two only
+  // log their click time, so they are clicked here once the site's own
+  // countdown shows them. The last one sends ll_ct (whether the click was a
+  // real one, e.isTrusted) and ll_dt (time since the last real pointer press),
+  // so it is left to the user: the page scrolls to it and outlines it.
+  // Nothing the page sends is changed.
+  function markLastStep(btn) {
+    try {
+      btn.style.setProperty('outline', '4px solid #f5c518', 'important');
+      btn.style.setProperty('outline-offset', '4px', 'important');
+      const note = document.createElement('div');
+      note.textContent = 'Click this button yourself: the site checks that the last click is a real one.';
+      note.style.cssText = 'margin:10px auto;font:600 15px/1.4 sans-serif;color:#f5c518;text-align:center;';
+      btn.insertAdjacentElement('beforebegin', note);
+      btn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (e) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    let payload = '';
+    try { payload = w.LLPayload; } catch (e) {}
+    if (typeof payload !== 'string' || !payload) return;
+
+    const seen = new WeakSet();
+    const timer = setInterval(() => {
+      document.querySelectorAll('button.myButton').forEach(btn => {
+        if (seen.has(btn)) return;
+        seen.add(btn);
+        if (btn.closest('form#xxc')) {
+          clearInterval(timer);
+          markLastStep(btn);
+        } else {
+          setTimeout(() => { if (btn.isConnected) btn.click(); }, 1000);
+        }
+      });
+    }, 400);
   });
 
 })();

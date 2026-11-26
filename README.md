@@ -1,6 +1,6 @@
 # 🛡️ Remove Anti-Adblock & Auto Continue Links
 
-[![Version](https://img.shields.io/badge/Version-4.1-blue?style=for-the-badge)](https://github.com/rehandilawar)
+[![Version](https://img.shields.io/badge/Version-4.1.1-blue?style=for-the-badge)](https://github.com/rigaz29/remove-anti-adblock-pop-up)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-Install%20Script-red?style=for-the-badge&logo=greasyfork)](https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.user.js)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-Supported-green?style=for-the-badge&logo=tampermonkey)](https://www.tampermonkey.net/)
 [![Violentmonkey](https://img.shields.io/badge/Violentmonkey-Supported-orange?style=for-the-badge)](https://violentmonkey.github.io/)
@@ -16,8 +16,8 @@ An aggressive, lightweight, and unified userscript designed to eliminate persist
 
 > [!WARNING]
 > **Adblocker Notice & Safe-Mode (`pahe.plus` & `intercelestial.com`):**  
-> 1. **Extension Whitelisting Required:** Whitelist or disable your extension ad blocker (uBlock Origin, AdGuard, Brave Shields) specifically on **`pahe.plus`** and **`intercelestial.com`**.  
-> 2. **Auto-Bypass Excluded on Intercelestial:** Automated clicking and bypass logic are strictly disabled on `intercelestial.com` to prevent triggering server-side anti-bot security locks.  
+> 1. **Extension Whitelisting Required:** Whitelist or disable your extension ad blocker (uBlock Origin, AdGuard, Brave Shields) specifically on **`pahe.plus`**. On **`intercelestial.com`** uBlock Origin can stay on with the filter under [Intercelestial with uBlock Origin](#intercelestial-with-ublock-origin).  
+> 2. **Semi-Auto on Intercelestial:** The script clicks the first verify steps for you and leaves the last button to you. That click reports to the server whether it was a real one, so the script only scrolls to it and outlines it.  
 > 3. **Pahe.plus Captcha Behavior:** Because you must turn off your adblocker on `pahe.plus`, the site will attempt to open redirect ads when you click. Our script **blocks these pop-unders and forces all links into your current tab**. If clicking the hCaptcha checkbox seems to do nothing, it means a redirect was caught and killed. **Just click again.** Once the real click registers and you pass the challenge, the script will automatically click "Continue" for you.
 
 > [!TIP]
@@ -41,7 +41,7 @@ An aggressive, lightweight, and unified userscript designed to eliminate persist
 | Platform / Category | Domains | Anti-Adblock Removal | Auto-Continue Bypass | Notes |
 | :--- | :--- | :---: | :---: | :--- |
 | **Pahe Core & Mirrors** | `pahe.ink`, `pahe.plus`, `old.pahe.plus`, `tpi.li`, `oii.la`, `linegee.net`, `spacetica.com`, etc. | ✅ Active | ✅ Active | Full automation. Disable adblocker on `pahe.plus` and click through blocked redirects. |
-| **Intercelestial** | `intercelestial.com` | ❌ **Excluded** | ❌ **Excluded** | **Safe-Mode:** Disable adblocker. Auto-clicking is disabled to avoid token bans. |
+| **Intercelestial** | `intercelestial.com` | ✅ Active | ⚠️ **Semi-auto** | Steps before the last button are clicked for you; click the outlined last button yourself. Keep uBlock Origin on with the filter below. |
 | **Shortlink Services** | `ouo.io`, `ouo.press`, `vexfile.com`, `cloudhostt.com`, `financeehelp.com`, etc. | ✅ Active | ✅ Active | Navigates steps automatically. |
 | **File Host Gateways** | `uploadrar.com`, `filespayouts.com`, `modsfire.com`, `www.file-upload.org`, `safefileku.com`, `send.now`, `upfilesgo.com`, etc. | ✅ Active | ✅ Active | Selects free tier and triggers final download buttons. |
 | **Captcha Services** | `*.hcaptcha.com/*`, `challenges.cloudflare.com` | ❌ **Excluded** | ❌ **Excluded** | **Whitelisted:** Preserves verification checkboxes and challenge frames. |
@@ -56,11 +56,20 @@ Make sure you have an active userscript extension installed:
 - 🐒 **[Violentmonkey](https://violentmonkey.github.io/)**
 
 ### Step 2: Install the Script
-Install or update to version 4.0 via your manager:  
-👉 **[Install from Greasy Fork](https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.user.js)**
+This fork (4.1.1, semi-auto on `intercelestial.com`) installs and updates from this repository. In your manager, install from this URL:  
+`https://raw.githubusercontent.com/rigaz29/remove-anti-adblock-pop-up/main/remove-anti-adblock-pop-up.js`
+
+The original script is on **[Greasy Fork](https://update.greasyfork.org/scripts/592517/Remove%20Anti-Adblock%20Popup%20-%20Advanced.user.js)**.
 
 ### Step 3: Configure Safe-Mode Domains
-Pause or whitelist your browser ad blocker (e.g., uBlock Origin) on `intercelestial.com` and `pahe.plus` so their server handshakes and captchas complete smoothly. Let the userscript handle the rogue popups!
+Pause or whitelist your browser ad blocker (e.g., uBlock Origin) on `pahe.plus` so its server handshakes and captchas complete smoothly. Let the userscript handle the rogue popups!
+
+### Intercelestial with uBlock Origin
+`intercelestial.com` loads its antiadblockcore bundle and ad scripts under names like `/m98313325876/bundle.7f9e58c3967dc2b8.js` and `/nf17811eaddd/f55c971bc9.js`. Blocking them removes the "AdBlock Detected" overlay, and the verify steps still go through. Until the uBlock filters catch up, add this to **My filters** in uBlock Origin:
+
+```
+/\/[0-9a-z]{12}\/(?:[a-z]+\.)?[0-9a-z]+(?:\.js)?$/$script,1p,important,domain=intercelestial.com|teknoasian.com|linegee.net|pahe.plus
+```
 
 ---
 
